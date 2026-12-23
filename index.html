@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PRISM CD CHESS 3D — Human & AI Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Fullscreen 3D WebGL Scene -->
+    <div id="canvas-container"></div>
+
+    <!-- Top HUD Bar -->
+    <header class="hud-top">
+      <div class="brand-cluster">
+        <div class="cd-disc-icon" aria-hidden="true"></div>
+        <div>
+          <h1 class="brand-title">PRISM CD CHESS <span>3D</span></h1>
+          <div class="brand-sub" id="mode-badge">Human vs AI · Medium</div>
+        </div>
+      </div>
+
+      <div class="status-pill" id="status-pill">
+        <span class="turn-dot white" id="turn-dot"></span>
+        <div class="status-text">
+          <strong id="status-title">White's Turn</strong>
+          <small id="status-subtitle">Select a piece to move</small>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="btn-glass" id="btn-mode-quick" title="Switch Human / AI mode">
+          <span id="mode-quick-label">🤖 vs AI</span>
+        </button>
+        <button class="btn-glass" id="btn-bg-quick" title="Cycle 3D background layout">
+          🌌 Layout
+        </button>
+        <button class="btn-glass" id="btn-undo" title="Undo last move">↩ Undo</button>
+        <button class="btn-glass" id="btn-flip" title="Flip camera view">⟳ Flip</button>
+        <button class="btn-glass" id="btn-reset" title="Start new game">✦ New</button>
+        <button class="btn-primary" id="btn-settings" title="Open Settings">⚙ Settings</button>
+      </div>
+    </header>
+
+    <!-- Live Crush Toast Banner -->
+    <div class="crush-toast" id="crush-toast" aria-live="polite">
+      <div class="crush-toast-badge">CRUSH</div>
+      <div class="crush-toast-body" id="crush-toast-body"></div>
+    </div>
+
+    <!-- Right Collapsible Panel: Crush Record & Move History -->
+    <aside class="side-panel" id="side-panel">
+      <div class="panel-header">
+        <div class="panel-tabs">
+          <button class="tab-btn active" data-tab="crush">
+            💥 Crush Record <span class="count-pill" id="crush-total-count">0</span>
+          </button>
+          <button class="tab-btn" data-tab="moves">
+            ♟ Moves <span class="count-pill" id="moves-total-count">0</span>
+          </button>
+        </div>
+        <button class="icon-btn" id="btn-toggle-panel" title="Minimize / Expand Panel">›</button>
+      </div>
+
+      <!-- Crush Record Tab -->
+      <div class="panel-content active" id="tab-crush">
+        <div class="crush-scoreboard">
+          <div class="score-card white-card">
+            <div class="score-head">
+              <span class="side-chip white">White</span>
+              <span class="adv-badge" id="white-adv"></span>
+            </div>
+            <div class="score-nums">
+              <strong id="white-crush-count">0</strong>
+              <span>crushes · <b id="white-crush-pts">0</b> pts</span>
+            </div>
+            <div class="captured-icons" id="white-captured-icons"></div>
+          </div>
+
+          <div class="score-card black-card">
+            <div class="score-head">
+              <span class="side-chip black">Black</span>
+              <span class="adv-badge" id="black-adv"></span>
+            </div>
+            <div class="score-nums">
+              <strong id="black-crush-count">0</strong>
+              <span>crushes · <b id="black-crush-pts">0</b> pts</span>
+            </div>
+            <div class="captured-icons" id="black-captured-icons"></div>
+          </div>
+        </div>
+
+        <div class="crush-log-header">
+          <span>Official Crush Log</span>
+          <button class="btn-tiny" id="btn-copy-crushes" title="Copy Crush Record to clipboard">
+            Copy Log
+          </button>
+        </div>
+
+        <div class="crush-log-list" id="crush-log-list">
+          <div class="empty-state">
+            No pieces crushed yet.<br />Capture an enemy piece to record a crush!
+          </div>
+        </div>
+      </div>
+
+      <!-- Move History Tab -->
+      <div class="panel-content" id="tab-moves">
+        <div class="moves-list" id="moves-list">
+          <div class="empty-state">Make the opening move to begin the match.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Floating Player Hover Tooltip -->
+    <div class="hover-tooltip" id="hover-tooltip" aria-live="polite"></div>
+
+    <!-- Bottom Controls Hint -->
+    <div class="bottom-hint">
+      <span>Click piece &amp; glowing tile to move</span>
+      <span>•</span>
+      <span>Drag to orbit 3D camera</span>
+      <span>•</span>
+      <span>Scroll to zoom</span>
+      <span>•</span>
+      <span id="bg-indicator">Stage: Prismatic CD Studio</span>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal" aria-hidden="true">
+      <div class="modal-card settings-card">
+        <div class="modal-header">
+          <div>
+            <h2>⚙ Arena Settings</h2>
+            <p>Customize game mode, 3D background layout, sound effects &amp; CD prism sheen</p>
+          </div>
+          <button class="icon-btn close-btn" id="btn-close-settings">✕</button>
+        </div>
+
+        <div class="settings-body">
+          <!-- Section 1: Game Mode & AI -->
+          <section class="settings-section">
+            <h3>1. Game Mode &amp; Opponent</h3>
+            <div class="seg-control" id="setting-mode">
+              <button class="seg-btn active" data-value="ai">🤖 Human vs AI</button>
+              <button class="seg-btn" data-value="human">👥 Human vs Human</button>
+            </div>
+
+            <div class="ai-options" id="ai-options-group">
+              <div class="setting-row">
+                <label>AI Difficulty</label>
+                <div class="seg-control compact" id="setting-difficulty">
+                  <button class="seg-btn" data-value="easy">Easy</button>
+                  <button class="seg-btn active" data-value="medium">Medium</button>
+                  <button class="seg-btn" data-value="hard">Hard</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <label>Play As</label>
+                <div class="seg-control compact" id="setting-player-color">
+                  <button class="seg-btn active" data-value="w">♔ White</button>
+                  <button class="seg-btn" data-value="b">♚ Black</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-row toggle-row">
+              <div>
+                <label>Auto-Flip Camera (Human vs Human)</label>
+                <small>Smoothly rotate view to face the active player</small>
+              </div>
+              <input type="checkbox" id="setting-auto-flip" class="toggle-switch" />
+            </div>
+          </section>
+
+          <!-- Section 2: 3D Background Layouts -->
+          <section class="settings-section">
+            <h3>2. 3D Background Layout</h3>
+            <div class="layout-grid" id="bg-layout-grid"></div>
+          </section>
+
+          <!-- Section 3: Sound Effects -->
+          <section class="settings-section">
+            <h3>3. Sound Effects &amp; Audio Pack</h3>
+            <div class="setting-row toggle-row">
+              <div>
+                <label>Enable Sound Effects</label>
+                <small>Moves, dramatic crushes, checks &amp; victory fanfare</small>
+              </div>
+              <input type="checkbox" id="setting-sound-enabled" class="toggle-switch" checked />
+            </div>
+
+            <div class="setting-row">
+              <label>Master Volume <span class="val-readout" id="vol-readout">72%</span></label>
+              <input type="range" id="setting-volume" min="0" max="100" value="72" class="slider" />
+            </div>
+
+            <div class="sound-pack-grid" id="sound-pack-grid"></div>
+
+            <div class="test-sound-row">
+              <button class="btn-glass small" id="btn-test-move">▶ Test Move SFX</button>
+              <button class="btn-glass small" id="btn-test-crush">💥 Test Crush SFX</button>
+              <button class="btn-glass small" id="btn-test-check">⚡ Test Check SFX</button>
+            </div>
+          </section>
+
+          <!-- Section 4: CD Prism Effect & Visual FX -->
+          <section class="settings-section">
+            <h3>4. CD Holographic Effect &amp; Crush FX</h3>
+            <div class="setting-row">
+              <label>CD Iridescent Sheen <span class="val-readout" id="cd-readout">115%</span></label>
+              <input type="range" id="setting-cd-intensity" min="0" max="150" value="115" class="slider" />
+            </div>
+            <div class="setting-row toggle-row">
+              <div>
+                <label>3D Shatter &amp; Shockwave Crush FX</label>
+                <small>Explode captured pieces into holographic CD shards</small>
+              </div>
+              <input type="checkbox" id="setting-crush-fx" class="toggle-switch" checked />
+            </div>
+            <div class="setting-row toggle-row">
+              <div>
+                <label>Impact Camera Shake</label>
+                <small>Subtle shock impulse when a piece is crushed</small>
+              </div>
+              <input type="checkbox" id="setting-cam-shake" class="toggle-switch" checked />
+            </div>
+          </section>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-primary" id="btn-done-settings">Apply &amp; Return to Arena</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pawn Promotion Modal -->
+    <div class="modal-backdrop" id="promotion-modal" aria-hidden="true">
+      <div class="modal-card promo-card">
+        <h3>Promote Pawn</h3>
+        <p>Choose your new 3D CD piece</p>
+        <div class="promo-choices" id="promo-choices">
+          <button class="promo-btn" data-piece="q"><span>♕</span><small>Queen</small></button>
+          <button class="promo-btn" data-piece="r"><span>♖</span><small>Rook</small></button>
+          <button class="promo-btn" data-piece="b"><span>♗</span><small>Bishop</small></button>
+          <button class="promo-btn" data-piece="n"><span>♘</span><small>Knight</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay Modal -->
+    <div class="modal-backdrop" id="gameover-modal" aria-hidden="true">
+      <div class="modal-card gameover-card">
+        <div class="trophy-glow">♛</div>
+        <h2 id="gameover-title">Checkmate!</h2>
+        <p id="gameover-subtitle">White wins the match.</p>
+        <div class="gameover-summary" id="gameover-summary"></div>
+        <div class="gameover-actions">
+          <button class="btn-glass" id="btn-review-board">Inspect Board</button>
+          <button class="btn-primary" id="btn-play-again">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+

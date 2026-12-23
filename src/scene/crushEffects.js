@@ -30,16 +30,18 @@ export class CrushFXManager {
    * @param {'w'|'b'} victimColor
    * @param {number} victimValue - 1..9 scales explosion intensity
    */
-  triggerCrush(worldPos, victimColor, victimValue = 3) {
+  triggerCrush(worldPos, victimColor, victimValue = 3, customHex = null) {
     if (!this.enabled) return;
 
     const shardCount = 18 + Math.min(18, victimValue * 2);
-    const baseHue = victimColor === 'w' ? 0.56 : 0.82;
+    const customColor = customHex !== null ? new THREE.Color(customHex) : null;
+    const baseHSL = { h: victimColor === 'w' ? 0.56 : 0.82, s: 0.9, l: 0.6 };
+    if (customColor) customColor.getHSL(baseHSL);
 
     for (let i = 0; i < shardCount; i++) {
       const geo = this.shardGeos[i % this.shardGeos.length];
-      const hue = (baseHue + (i / shardCount) * 0.95) % 1.0;
-      const col = new THREE.Color().setHSL(hue, 0.92, victimColor === 'w' ? 0.72 : 0.52);
+      const hue = (baseHSL.h + (i / shardCount) * 0.35) % 1.0;
+      const col = new THREE.Color().setHSL(hue, Math.max(0.75, baseHSL.s), Math.max(0.5, Math.min(0.76, baseHSL.l + 0.1)));
 
       const mat = new THREE.MeshPhysicalMaterial({
         color: col,
@@ -88,7 +90,7 @@ export class CrushFXManager {
     // Expanding shockwave ring
     const ringGeo = new THREE.RingGeometry(0.18, 0.32, 36);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: victimColor === 'w' ? 0x38bdf8 : 0xf43f5e,
+      color: customHex !== null ? customHex : victimColor === 'w' ? 0x38bdf8 : 0xf43f5e,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.95,

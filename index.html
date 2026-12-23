@@ -40,6 +40,9 @@
         <button class="btn-glass" id="btn-bg-quick" title="Cycle 3D background layout">
           🌌 Layout
         </button>
+        <button class="btn-glass" id="btn-teams-quick" title="Choose Team Colors (Red, Blue, Green...)">
+          🎨 Teams
+        </button>
         <button class="btn-glass" id="btn-undo" title="Undo last move">↩ Undo</button>
         <button class="btn-glass" id="btn-flip" title="Flip camera view">⟳ Flip</button>
         <button class="btn-glass" id="btn-reset" title="Start new game">✦ New</button>
@@ -72,7 +75,7 @@
         <div class="crush-scoreboard">
           <div class="score-card white-card">
             <div class="score-head">
-              <span class="side-chip white">White</span>
+              <span class="side-chip white" id="chip-team-w">Team 1 (White)</span>
               <span class="adv-badge" id="white-adv"></span>
             </div>
             <div class="score-nums">
@@ -84,7 +87,7 @@
 
           <div class="score-card black-card">
             <div class="score-head">
-              <span class="side-chip black">Black</span>
+              <span class="side-chip black" id="chip-team-b">Team 2 (Black)</span>
               <span class="adv-badge" id="black-adv"></span>
             </div>
             <div class="score-nums">
@@ -178,15 +181,34 @@
             </div>
           </section>
 
-          <!-- Section 2: 3D Background Layouts -->
+          <!-- Section 2: Team Colors (Red, Blue, Green, etc.) -->
+          <section class="settings-section" id="section-team-colors">
+            <h3>2. Team Side Colors (CD Finish)</h3>
+            <div class="team-color-block">
+              <div class="team-color-label">
+                <span>Team 1 (First Move / Bottom Side)</span>
+                <strong id="team-w-color-name">Pearl White</strong>
+              </div>
+              <div class="color-swatch-grid" id="team-w-swatches"></div>
+            </div>
+            <div class="team-color-block">
+              <div class="team-color-label">
+                <span>Team 2 (Opponent / Top Side)</span>
+                <strong id="team-b-color-name">Obsidian</strong>
+              </div>
+              <div class="color-swatch-grid" id="team-b-swatches"></div>
+            </div>
+          </section>
+
+          <!-- Section 3: 3D Background Layouts -->
           <section class="settings-section">
-            <h3>2. 3D Background Layout</h3>
+            <h3>3. 3D Background Layout</h3>
             <div class="layout-grid" id="bg-layout-grid"></div>
           </section>
 
-          <!-- Section 3: Sound Effects -->
+          <!-- Section 4: Sound Effects -->
           <section class="settings-section">
-            <h3>3. Sound Effects &amp; Audio Pack</h3>
+            <h3>4. Sound Effects &amp; Audio Pack</h3>
             <div class="setting-row toggle-row">
               <div>
                 <label>Enable Sound Effects</label>
@@ -209,9 +231,9 @@
             </div>
           </section>
 
-          <!-- Section 4: CD Prism Effect & Visual FX -->
+          <!-- Section 5: CD Prism Effect & Visual FX -->
           <section class="settings-section">
-            <h3>4. CD Holographic Effect &amp; Crush FX</h3>
+            <h3>5. CD Holographic Effect &amp; Crush FX</h3>
             <div class="setting-row">
               <label>CD Iridescent Sheen <span class="val-readout" id="cd-readout">115%</span></label>
               <input type="range" id="setting-cd-intensity" min="0" max="150" value="115" class="slider" />

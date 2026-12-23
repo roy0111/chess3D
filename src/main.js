@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { ChessGameEngine, PIECE_INFO } from './game/chessEngine.js';
 import { computeBestAIMove } from './game/aiEngine.js';
-import { PieceFactory } from './scene/pieceFactory.js';
+import { PieceFactory, TEAM_COLORS, getTeamColorConfig } from './scene/pieceFactory.js';
 import { Board3D, squareToWorld } from './scene/boardBuilder.js';
 import { EnvironmentManager, BACKGROUND_LAYOUTS } from './scene/environments.js';
 import { CrushFXManager } from './scene/crushEffects.js';
@@ -21,6 +21,8 @@ class Chess3DApp {
       playerColor: 'w', // 'w' | 'b' (when mode === 'ai')
       autoFlip: false,
       bgLayout: 'cd-studio',
+      teamWhiteColor: 'pearl',
+      teamBlackColor: 'obsidian',
       soundEnabled: true,
       volume: 0.72,
       soundPack: 'cinematic',
@@ -75,7 +77,7 @@ class Chess3DApp {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMappingExposure = 1.28;
     container.appendChild(this.renderer.domElement);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -142,6 +144,11 @@ class Chess3DApp {
       this._syncSettingsUI();
     });
 
+    document.getElementById('btn-teams-quick').addEventListener('click', () => {
+      this._openModal('settings-modal');
+      document.getElementById('section-team-colors')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     // Side panel collapse & tabs
     const sidePanel = document.getElementById('side-panel');
     const toggleBtn = document.getElementById('btn-toggle-panel');
@@ -177,6 +184,10 @@ class Chess3DApp {
       btn.textContent = 'Copied!';
       setTimeout(() => (btn.textContent = 'Copy Log'), 1400);
     });
+
+    // Populate Team Color Swatches (White/Team 1 & Black/Team 2)
+    this._buildTeamColorSwatches('team-w-swatches', 'w');
+    this._buildTeamColorSwatches('team-b-swatches', 'b');
 
     // Populate Background Layout cards
     const bgGrid = document.getElementById('bg-layout-grid');
@@ -303,6 +314,26 @@ class Chess3DApp {
     this._syncSettingsUI();
   }
 
+  _buildTeamColorSwatches(containerId, side) {
+    const grid = document.getElementById(containerId);
+    if (!grid) return;
+    TEAM_COLORS.forEach((col) => {
+      const btn = document.createElement('button');
+      btn.className = 'color-swatch-btn';
+      btn.dataset.colorId = col.id;
+      btn.innerHTML = `<span class="swatch-dot" style="background:${col.swatch}"></span><span>${col.name.replace('Pearl ', '').replace('Crimson ', '').replace('Sapphire ', '').replace('Emerald ', '').replace('Royal ', '').replace('Cyber ', '')}</span>`;
+      btn.title = col.name;
+      btn.addEventListener('click', () => {
+        if (side === 'w') this.settings.teamWhiteColor = col.id;
+        else this.settings.teamBlackColor = col.id;
+        this._applySettingsToSystems();
+        this._updateHUD();
+        this.sound.playSelect();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
   _bindSegControl(id, onChange) {
     const group = document.getElementById(id);
     group.querySelectorAll('.seg-btn').forEach((btn) => {
@@ -325,6 +356,19 @@ class Chess3DApp {
     document.querySelectorAll('#setting-player-color .seg-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.value === this.settings.playerColor);
     });
+    document.querySelectorAll('#team-w-swatches .color-swatch-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.colorId === this.settings.teamWhiteColor);
+    });
+    document.querySelectorAll('#team-b-swatches .color-swatch-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.colorId === this.settings.teamBlackColor);
+    });
+    const wCfg = getTeamColorConfig(this.settings.teamWhiteColor);
+    const bCfg = getTeamColorConfig(this.settings.teamBlackColor);
+    const wLbl = document.getElementById('team-w-color-name');
+    const bLbl = document.getElementById('team-b-color-name');
+    if (wLbl) wLbl.textContent = wCfg.name;
+    if (bLbl) bLbl.textContent = bCfg.name;
+
     document.querySelectorAll('.layout-card').forEach((c) => {
       c.classList.toggle('active', c.dataset.layout === this.settings.bgLayout);
     });
@@ -346,6 +390,8 @@ class Chess3DApp {
 
   _applySettingsToSystems() {
     this.envManager.setLayout(this.settings.bgLayout);
+    this.pieceFactory.setTeamColor('w', this.settings.teamWhiteColor);
+    this.pieceFactory.setTeamColor('b', this.settings.teamBlackColor);
     this.pieceFactory.setCDIntensity(this.settings.cdIntensity);
     this.sound.enabled = this.settings.soundEnabled;
     this.sound.volume = this.settings.volume;
@@ -737,7 +783,8 @@ class Chess3DApp {
           if (victimMesh) {
             this.piecesGroup.remove(victimMesh);
           }
-          this.crushFX.triggerCrush(victimPos, crushRecord.victim.color, crushRecord.victim.value);
+          const victimTeamCfg = this.pieceFactory.getTeamColorConfig(crushRecord.victim.color);
+          this.crushFX.triggerCrush(victimPos, crushRecord.victim.color, crushRecord.victim.value, victimTeamCfg.mainHex);
           this.sound.playCrush();
           this._addCrushedTrophyToTray(crushRecord.victim.type, crushRecord.victim.color);
           this._showCrushToast(crushRecord);
@@ -904,6 +951,25 @@ class Chess3DApp {
     const subEl = document.getElementById('status-subtitle');
 
     dot.className = `turn-dot ${turn === 'w' ? 'white' : 'black'}`;
+    const activeTeamCfg = this.pieceFactory.getTeamColorConfig(turn);
+    dot.style.background = activeTeamCfg.swatch;
+    dot.style.boxShadow = `0 0 12px ${activeTeamCfg.swatch}`;
+
+    // Update Crush Record team chips with active chosen colors
+    const wCfg = this.pieceFactory.getTeamColorConfig('w');
+    const bCfg = this.pieceFactory.getTeamColorConfig('b');
+    const chipW = document.getElementById('chip-team-w');
+    const chipB = document.getElementById('chip-team-b');
+    if (chipW) {
+      chipW.textContent = wCfg.name;
+      chipW.style.background = wCfg.swatch;
+      chipW.style.color = wCfg.isLight ? '#0f172a' : '#ffffff';
+    }
+    if (chipB) {
+      chipB.textContent = bCfg.name;
+      chipB.style.background = bCfg.swatch;
+      chipB.style.color = bCfg.isLight ? '#0f172a' : '#ffffff';
+    }
     pill.classList.toggle('in-check', Boolean(status.inCheck));
     pill.classList.toggle('thinking', this.isAIThinking);
 

@@ -4,32 +4,32 @@ export const BACKGROUND_LAYOUTS = [
   {
     id: 'cd-studio',
     name: 'Prismatic CD Studio',
-    subtitle: 'Spinning holographic CD stage with dual studio rim lights',
-    previewGradient: 'linear-gradient(135deg, #0b1026 0%, #312e81 45%, #ec4899 75%, #22d3ee 100%)',
+    subtitle: 'Bright holographic silver CD stage with luminous pastel sky',
+    previewGradient: 'linear-gradient(135deg, #c7d2fe 0%, #818cf8 40%, #f472b6 75%, #38bdf8 100%)',
   },
   {
     id: 'cyber-neon',
     name: 'Cyber Neon Arena',
-    subtitle: 'Synthwave horizon grid with glowing monolith pillars',
-    previewGradient: 'linear-gradient(135deg, #070214 0%, #581c87 55%, #06b6d4 100%)',
+    subtitle: 'Vivid electric synthwave horizon grid & glowing monoliths',
+    previewGradient: 'linear-gradient(135deg, #312e81 0%, #9333ea 50%, #22d3ee 100%)',
   },
   {
     id: 'royal-marble',
     name: 'Royal Marble Hall',
-    subtitle: 'Grand palace colonnade in warm golden chandelier light',
-    previewGradient: 'linear-gradient(135deg, #2d1f16 0%, #92663a 55%, #f5e2c4 100%)',
+    subtitle: 'Sunlit ivory palace colonnade in bright golden light',
+    previewGradient: 'linear-gradient(135deg, #fef3c7 0%, #f59e0b 52%, #b45309 100%)',
   },
   {
     id: 'cosmic-nebula',
     name: 'Cosmic Nebula',
-    subtitle: 'Deep space starfield with ringed planet and floating crystals',
-    previewGradient: 'linear-gradient(135deg, #030712 0%, #1e1b4b 45%, #0f766e 100%)',
+    subtitle: 'Luminous violet-teal nebula sky, ringed planet & crystals',
+    previewGradient: 'linear-gradient(135deg, #312e81 0%, #7c3aed 48%, #14b8a6 100%)',
   },
   {
     id: 'zen-garden',
-    name: 'Zen Twilight Pond',
-    subtitle: 'Moonlit water ripples, glowing paper lanterns & fireflies',
-    previewGradient: 'linear-gradient(135deg, #04151f 0%, #114b5f 55%, #f59e0b 100%)',
+    name: 'Zen Dawn Pond',
+    subtitle: 'Serene sunlit turquoise pond, warm lanterns & fireflies',
+    previewGradient: 'linear-gradient(135deg, #bae6fd 0%, #0d9488 55%, #fbbf24 100%)',
   },
 ];
 
@@ -40,15 +40,16 @@ function createGradientSkyDome(topHex, midHex, bottomHex) {
   const ctx = canvas.getContext('2d');
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
   grad.addColorStop(0, topHex);
-  grad.addColorStop(0.55, midHex);
+  grad.addColorStop(0.52, midHex);
   grad.addColorStop(1, bottomHex);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false });
-  return new THREE.Mesh(new THREE.SphereGeometry(85, 32, 24), mat);
+  // fog: false ensures the sky gradient is 100% crisp and never washed out!
+  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false });
+  return new THREE.Mesh(new THREE.SphereGeometry(95, 32, 24), mat);
 }
 
 function createGiantCDFloorTexture() {
@@ -60,33 +61,37 @@ function createGiantCDFloorTexture() {
   const cx = size / 2;
   const cy = size / 2;
 
-  ctx.fillStyle = '#090d1b';
+  // Bright metallic silver-pearl Compact Disc surface so the whole stage shines!
+  const baseGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 512);
+  baseGrad.addColorStop(0, '#cbd5e1');
+  baseGrad.addColorStop(0.55, '#94a3b8');
+  baseGrad.addColorStop(1, '#475569');
+  ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, size, size);
 
-  // Rainbow diffraction rays radiating from center like a giant Compact Disc
   const slices = 240;
   for (let i = 0; i < slices; i++) {
     const a0 = (i / slices) * Math.PI * 2;
-    const a1 = ((i + 1.4) / slices) * Math.PI * 2;
+    const a1 = ((i + 1.5) / slices) * Math.PI * 2;
     const hue = ((i * 1080) / slices) % 360;
-    const radGrad = ctx.createRadialGradient(cx, cy, 130, cx, cy, 480);
-    radGrad.addColorStop(0, 'rgba(10,14,30,0)');
-    radGrad.addColorStop(0.25, `hsla(${hue}, 92%, 58%, 0.34)`);
-    radGrad.addColorStop(0.68, `hsla(${(hue + 50) % 360}, 90%, 55%, 0.22)`);
-    radGrad.addColorStop(1, 'rgba(9,13,27,0)');
+    const radGrad = ctx.createRadialGradient(cx, cy, 120, cx, cy, 500);
+    radGrad.addColorStop(0, 'rgba(255,255,255,0.12)');
+    radGrad.addColorStop(0.28, `hsla(${hue}, 92%, 68%, 0.56)`);
+    radGrad.addColorStop(0.72, `hsla(${(hue + 50) % 360}, 90%, 62%, 0.42)`);
+    radGrad.addColorStop(1, 'rgba(148,163,184,0.1)');
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, 480, a0, a1);
+    ctx.arc(cx, cy, 500, a0, a1);
     ctx.closePath();
     ctx.fillStyle = radGrad;
     ctx.fill();
   }
 
-  // Concentric CD data tracks
-  for (let r = 140; r < 490; r += 6) {
+  // Crisp concentric CD optical tracks
+  for (let r = 130; r < 500; r += 6) {
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.strokeStyle = r % 18 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(130,200,255,0.06)';
+    ctx.strokeStyle = r % 18 === 0 ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.12)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
@@ -103,14 +108,14 @@ function createCyberGridTexture() {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#070312';
+  ctx.fillStyle = '#1b1145';
   ctx.fillRect(0, 0, size, size);
 
   const step = 64;
-  ctx.strokeStyle = '#d946ef';
-  ctx.lineWidth = 2;
-  ctx.shadowColor = '#22d3ee';
-  ctx.shadowBlur = 10;
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = '#f472b6';
+  ctx.shadowBlur = 12;
   for (let i = 0; i <= size; i += step) {
     ctx.beginPath();
     ctx.moveTo(i, 0);
@@ -127,6 +132,39 @@ function createCyberGridTexture() {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(16, 16);
+  return tex;
+}
+
+function createMarbleFloorTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#e7dcc8';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle cream/beige checkerboard marble tiles
+  const half = size / 2;
+  ctx.fillStyle = '#d4c3a3';
+  ctx.fillRect(0, 0, half, half);
+  ctx.fillRect(half, half, half, half);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 20; i++) {
+    ctx.beginPath();
+    ctx.moveTo(Math.random() * size, Math.random() * size);
+    ctx.lineTo(Math.random() * size, Math.random() * size);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
   return tex;
 }
 
@@ -152,10 +190,9 @@ export class EnvironmentManager {
     const envScene = new THREE.Scene();
     envScene.background = new THREE.Color(palette.bg);
 
-    // Colorful emissive studio panels so CD pieces reflect rich rainbow/metallic highlights
-    const panelGeo = new THREE.PlaneGeometry(10, 6);
+    const panelGeo = new THREE.PlaneGeometry(12, 7);
     const placements = [
-      { pos: [0, 8, 0], rot: [Math.PI / 2, 0, 0], color: palette.panelTop },
+      { pos: [0, 9, 0], rot: [Math.PI / 2, 0, 0], color: palette.panelTop },
       { pos: [10, 4, 6], rot: [0, -Math.PI / 2.6, 0], color: palette.panelA },
       { pos: [-10, 4, -6], rot: [0, Math.PI / 2.6, 0], color: palette.panelB },
       { pos: [0, 4, -11], rot: [0, 0, 0], color: palette.panelC },
@@ -192,8 +229,8 @@ export class EnvironmentManager {
     }
   }
 
-  _addBaseLights({ ambientColor, ambientInt, keyColor, keyInt, keyPos, rimAColor, rimAInt, rimBColor, rimBInt }) {
-    const hemi = new THREE.HemisphereLight(ambientColor, 0x0c0e1a, ambientInt);
+  _addBaseLights({ ambientColor, groundColor, ambientInt, keyColor, keyInt, keyPos, rimAColor, rimAInt, rimBColor, rimBInt }) {
+    const hemi = new THREE.HemisphereLight(ambientColor, groundColor || 0x475569, ambientInt);
     this.lightGroup.add(hemi);
 
     const key = new THREE.DirectionalLight(keyColor, keyInt);
@@ -201,7 +238,7 @@ export class EnvironmentManager {
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 2;
-    key.shadow.camera.far = 35;
+    key.shadow.camera.far = 42;
     key.shadow.camera.left = -12.5;
     key.shadow.camera.right = 12.5;
     key.shadow.camera.top = 12.5;
@@ -209,12 +246,17 @@ export class EnvironmentManager {
     key.shadow.bias = -0.0005;
     this.lightGroup.add(key);
 
-    const rimA = new THREE.PointLight(rimAColor, rimAInt, 32);
-    rimA.position.set(-8.5, 6.5, -7);
+    // Gentle front fill so silhouettes & background props read clearly
+    const fill = new THREE.DirectionalLight(ambientColor, 0.72);
+    fill.position.set(-9, 8, -10);
+    this.lightGroup.add(fill);
+
+    const rimA = new THREE.PointLight(rimAColor, rimAInt, 46);
+    rimA.position.set(-10, 7.5, -9);
     this.lightGroup.add(rimA);
 
-    const rimB = new THREE.PointLight(rimBColor, rimBInt, 32);
-    rimB.position.set(8.5, 5.8, 7.5);
+    const rimB = new THREE.PointLight(rimBColor, rimBInt, 46);
+    rimB.position.set(10, 6.8, 9.5);
     this.lightGroup.add(rimB);
   }
 
@@ -247,46 +289,48 @@ export class EnvironmentManager {
   }
 
   _buildCDStudio() {
-    this.scene.fog = new THREE.FogExp2(0x090d1c, 0.02);
-    this.envGroup.add(createGradientSkyDome('#070b18', '#141b38', '#090d1c'));
+    // Light, airy, luminous silver-lavender fog so the entire CD floor & rings shine clearly!
+    this.scene.fog = new THREE.FogExp2(0x6366a8, 0.0075);
+    this.envGroup.add(createGradientSkyDome('#a5b4fc', '#6366f1', '#312e81'));
 
     this._buildStudioEnvMap({
-      bg: 0x10162d,
+      bg: 0x6366a8,
       panelTop: 0xffffff,
-      panelA: 0x38bdf8,
-      panelB: 0xf472b6,
-      panelC: 0xa855f7,
-      panelD: 0xfde047,
+      panelA: 0x7dd3fc,
+      panelB: 0xf9a8d4,
+      panelC: 0xc4b5fd,
+      panelD: 0xfef08a,
     });
 
     this._addBaseLights({
-      ambientColor: 0xdbeafe,
-      ambientInt: 1.0,
+      ambientColor: 0xf8fafc,
+      groundColor: 0x64748b,
+      ambientInt: 1.55,
       keyColor: 0xffffff,
-      keyInt: 2.3,
-      keyPos: [7, 14, 9],
+      keyInt: 2.35,
+      keyPos: [8, 16, 10],
       rimAColor: 0x38bdf8,
-      rimAInt: 45,
+      rimAInt: 55,
       rimBColor: 0xf472b6,
-      rimBInt: 42,
+      rimBInt: 50,
     });
 
     this.board3D.applyThemePalette({
-      lightTile: 0xdce4f7,
-      darkTile: 0x202944,
-      frame: 0x101526,
+      lightTile: 0xf1f5f9,
+      darkTile: 0x3b4870,
+      frame: 0x263154,
       trim: 0x7dd3fc,
-      trimEmissive: 0x2563eb,
-      tray: 0x0f1526,
+      trimEmissive: 0x38bdf8,
+      tray: 0x222c4a,
     });
 
-    // Giant spinning holographic Compact Disc stage floor
+    // Giant spinning luminous silver holographic Compact Disc stage floor
     const cdFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(23, 72),
+      new THREE.CircleGeometry(28, 72),
       new THREE.MeshStandardMaterial({
         map: createGiantCDFloorTexture(),
-        metalness: 0.78,
-        roughness: 0.22,
+        metalness: 0.45,
+        roughness: 0.25,
       })
     );
     cdFloor.rotation.x = -Math.PI / 2;
@@ -295,78 +339,78 @@ export class EnvironmentManager {
     this.envGroup.add(cdFloor);
     this.animatedObjects.push({ obj: cdFloor, type: 'spinZ', speed: 0.14 });
 
-    // Floating holographic prism rings orbiting around the stage
-    const ringColors = [0x38bdf8, 0xe879f9, 0x34d399];
+    // Bright floating holographic prism rings orbiting the stage
+    const ringColors = [0x7dd3fc, 0xf0abfc, 0x6ee7b7];
     for (let i = 0; i < 3; i++) {
       const torus = new THREE.Mesh(
-        new THREE.TorusGeometry(12.2 + i * 2.4, 0.055, 12, 96),
+        new THREE.TorusGeometry(12.2 + i * 2.5, 0.08, 14, 96),
         new THREE.MeshBasicMaterial({
           color: ringColors[i],
           transparent: true,
-          opacity: 0.45 - i * 0.08,
+          opacity: 0.72 - i * 0.1,
         })
       );
-      torus.rotation.x = Math.PI / 2 + (i - 1) * 0.1;
-      torus.position.y = -0.35 + i * 0.55;
+      torus.rotation.x = Math.PI / 2 + (i - 1) * 0.12;
+      torus.position.y = -0.25 + i * 0.65;
       this.envGroup.add(torus);
       this.animatedObjects.push({ obj: torus, type: 'wobble', speed: 0.5 + i * 0.25, baseY: torus.position.y });
     }
   }
 
   _buildCyberNeon() {
-    this.scene.fog = new THREE.FogExp2(0x090218, 0.022);
-    this.envGroup.add(createGradientSkyDome('#05010d', '#1e063d', '#0b041f'));
+    this.scene.fog = new THREE.FogExp2(0x2e1065, 0.008);
+    this.envGroup.add(createGradientSkyDome('#312e81', '#6d28d9', '#ec4899'));
 
     this._buildStudioEnvMap({
-      bg: 0x15062b,
-      panelTop: 0x67e8f9,
-      panelA: 0xe879f9,
-      panelB: 0x22d3ee,
-      panelC: 0xc026d3,
-      panelD: 0x38bdf8,
+      bg: 0x3b1768,
+      panelTop: 0xa5f3fc,
+      panelA: 0xf0abfc,
+      panelB: 0x38bdf8,
+      panelC: 0xe879f9,
+      panelD: 0x67e8f9,
     });
 
     this._addBaseLights({
-      ambientColor: 0xc084fc,
-      ambientInt: 0.95,
-      keyColor: 0xf0f9ff,
-      keyInt: 2.1,
-      keyPos: [6, 14, 8],
-      rimAColor: 0x06b6d4,
-      rimAInt: 55,
-      rimBColor: 0xd946ef,
-      rimBInt: 55,
+      ambientColor: 0xe9d5ff,
+      groundColor: 0x4c1d95,
+      ambientInt: 1.45,
+      keyColor: 0xf8fafc,
+      keyInt: 2.2,
+      keyPos: [7, 15, 9],
+      rimAColor: 0x22d3ee,
+      rimAInt: 65,
+      rimBColor: 0xf472b6,
+      rimBInt: 65,
     });
 
     this.board3D.applyThemePalette({
-      lightTile: 0x99f6e4,
-      darkTile: 0x1b0b33,
-      frame: 0x0b0518,
-      trim: 0x22d3ee,
-      trimEmissive: 0x0891b2,
-      tray: 0x100720,
+      lightTile: 0xcffafe,
+      darkTile: 0x371b66,
+      frame: 0x1e1142,
+      trim: 0x38bdf8,
+      trimEmissive: 0x06b6d4,
+      tray: 0x24144d,
     });
 
-    // Infinite neon cyber grid floor
     const gridFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(110, 110),
+      new THREE.PlaneGeometry(130, 130),
       new THREE.MeshStandardMaterial({
         map: createCyberGridTexture(),
-        roughness: 0.35,
-        metalness: 0.6,
-        emissive: new THREE.Color(0x2e1065),
-        emissiveIntensity: 0.45,
+        roughness: 0.3,
+        metalness: 0.45,
+        emissive: new THREE.Color(0x4c1d95),
+        emissiveIntensity: 0.65,
       })
     );
     gridFloor.rotation.x = -Math.PI / 2;
-    gridFloor.position.y = -0.8;
+    gridFloor.position.y = -0.82;
     gridFloor.receiveShadow = true;
     this.envGroup.add(gridFloor);
 
-    // Neon monolith pillars ringing the arena
-    const pillarGeo = new THREE.BoxGeometry(0.65, 11, 0.65);
-    const stripGeo = new THREE.BoxGeometry(0.14, 10.5, 0.72);
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x120826, metalness: 0.85, roughness: 0.25 });
+    // Bright neon monolith pillars surrounding the arena
+    const pillarGeo = new THREE.BoxGeometry(0.8, 12, 0.8);
+    const stripGeo = new THREE.BoxGeometry(0.22, 11.4, 0.86);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x311863, metalness: 0.65, roughness: 0.25 });
     const count = 12;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
@@ -375,85 +419,83 @@ export class EnvironmentManager {
       const body = new THREE.Mesh(pillarGeo, pillarMat);
       const strip = new THREE.Mesh(
         stripGeo,
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x22d3ee : 0xe879f9 })
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf472b6 })
       );
       g.add(body, strip);
-      g.position.set(Math.cos(a) * dist, 3.8, Math.sin(a) * dist);
-      g.lookAt(0, 3.8, 0);
+      g.position.set(Math.cos(a) * dist, 4.2, Math.sin(a) * dist);
+      g.lookAt(0, 4.2, 0);
       this.envGroup.add(g);
     }
 
-    // Glowing synthwave sun disc on horizon
+    // Bright synthwave horizon sun
     const sun = new THREE.Mesh(
-      new THREE.CircleGeometry(9, 48),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.55 })
+      new THREE.CircleGeometry(11, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.85, fog: false })
     );
-    sun.position.set(0, 7.5, -36);
+    sun.position.set(0, 9, -40);
     this.envGroup.add(sun);
   }
 
   _buildRoyalMarble() {
-    this.scene.fog = new THREE.FogExp2(0x1f1712, 0.016);
-    this.envGroup.add(createGradientSkyDome('#2c1d13', '#523826', '#1e1510'));
+    this.scene.fog = new THREE.FogExp2(0xd6c3a5, 0.0065);
+    this.envGroup.add(createGradientSkyDome('#fffbeb', '#fde68a', '#d9b991'));
 
     this._buildStudioEnvMap({
-      bg: 0x38281c,
-      panelTop: 0xfffbeb,
-      panelA: 0xfde68a,
-      panelB: 0xfed7aa,
-      panelC: 0xfff7ed,
+      bg: 0xe5d3b3,
+      panelTop: 0xffffff,
+      panelA: 0xfef3c7,
+      panelB: 0xffedd5,
+      panelC: 0xfffbeb,
       panelD: 0xe0f2fe,
     });
 
     this._addBaseLights({
-      ambientColor: 0xfff3d6,
-      ambientInt: 1.15,
+      ambientColor: 0xfffbeb,
+      groundColor: 0xb08d63,
+      ambientInt: 1.7,
       keyColor: 0xfff8e7,
-      keyInt: 2.5,
-      keyPos: [8, 15, 7],
-      rimAColor: 0xf59e0b,
-      rimAInt: 40,
-      rimBColor: 0xfef3c7,
-      rimBInt: 35,
+      keyInt: 2.4,
+      keyPos: [9, 16, 8],
+      rimAColor: 0xfbbf24,
+      rimAInt: 45,
+      rimBColor: 0xfff7ed,
+      rimBInt: 42,
     });
 
     this.board3D.applyThemePalette({
-      lightTile: 0xf5ebd8,
-      darkTile: 0x3b2c22,
-      frame: 0x261a12,
+      lightTile: 0xfaf3e3,
+      darkTile: 0x5c4330,
+      frame: 0x453021,
       trim: 0xfbbf24,
-      trimEmissive: 0x92400e,
-      tray: 0x241911,
+      trimEmissive: 0xd97706,
+      tray: 0x3e2b1d,
     });
 
-    // Polished royal marble hall floor
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(28, 64),
+      new THREE.CircleGeometry(34, 64),
       new THREE.MeshStandardMaterial({
-        color: 0x31241c,
-        metalness: 0.35,
-        roughness: 0.18,
+        map: createMarbleFloorTexture(),
+        metalness: 0.22,
+        roughness: 0.22,
       })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.78;
+    floor.position.y = -0.82;
     floor.receiveShadow = true;
     this.envGroup.add(floor);
 
-    // Decorative brass floor inlay ring
     const inlay = new THREE.Mesh(
-      new THREE.RingGeometry(11.4, 11.9, 64),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2 })
+      new THREE.RingGeometry(11.4, 12.0, 64),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 })
     );
     inlay.rotation.x = -Math.PI / 2;
-    inlay.position.y = -0.76;
+    inlay.position.y = -0.8;
     this.envGroup.add(inlay);
 
-    // Classical palace columns around the hall
-    const colMat = new THREE.MeshStandardMaterial({ color: 0xdfd3c3, roughness: 0.35, metalness: 0.15 });
-    const capMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.85 });
-    const shaftGeo = new THREE.CylinderGeometry(0.68, 0.78, 13, 18);
-    const capGeo = new THREE.BoxGeometry(1.85, 0.55, 1.85);
+    const colMat = new THREE.MeshStandardMaterial({ color: 0xf5efe6, roughness: 0.3, metalness: 0.1 });
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.22, metalness: 0.82 });
+    const shaftGeo = new THREE.CylinderGeometry(0.74, 0.86, 13.5, 20);
+    const capGeo = new THREE.BoxGeometry(2.0, 0.6, 2.0);
 
     const cols = 10;
     for (let i = 0; i < cols; i++) {
@@ -461,11 +503,11 @@ export class EnvironmentManager {
       const dist = 18.8;
       const g = new THREE.Group();
       const shaft = new THREE.Mesh(shaftGeo, colMat);
-      shaft.position.y = 5.7;
+      shaft.position.y = 5.9;
       const base = new THREE.Mesh(capGeo, capMat);
       base.position.y = -0.5;
       const top = new THREE.Mesh(capGeo, capMat);
-      top.position.y = 12.2;
+      top.position.y = 12.6;
       g.add(shaft, base, top);
       g.position.set(Math.cos(a) * dist, 0, Math.sin(a) * dist);
       this.envGroup.add(g);
@@ -473,46 +515,47 @@ export class EnvironmentManager {
   }
 
   _buildCosmicNebula() {
-    this.scene.fog = new THREE.FogExp2(0x030510, 0.014);
-    this.envGroup.add(createGradientSkyDome('#02030a', '#0f1035', '#061a24'));
+    this.scene.fog = new THREE.FogExp2(0x1e1b4b, 0.0055);
+    this.envGroup.add(createGradientSkyDome('#1e1b4b', '#4c1d95', '#0f766e'));
 
     this._buildStudioEnvMap({
-      bg: 0x080c24,
-      panelTop: 0x93c5fd,
-      panelA: 0x818cf8,
-      panelB: 0x2dd4bf,
-      panelC: 0xc084fc,
-      panelD: 0x38bdf8,
+      bg: 0x312e81,
+      panelTop: 0xbfdbfe,
+      panelA: 0xa5b4fc,
+      panelB: 0x5eead4,
+      panelC: 0xd8b4fe,
+      panelD: 0x7dd3fc,
     });
 
     this._addBaseLights({
-      ambientColor: 0xa5b4fc,
-      ambientInt: 1.0,
-      keyColor: 0xf8fafc,
+      ambientColor: 0xe0e7ff,
+      groundColor: 0x312e81,
+      ambientInt: 1.45,
+      keyColor: 0xffffff,
       keyInt: 2.35,
-      keyPos: [9, 14, 8],
+      keyPos: [9, 15, 9],
       rimAColor: 0x2dd4bf,
-      rimAInt: 52,
-      rimBColor: 0x818cf8,
-      rimBInt: 48,
+      rimAInt: 60,
+      rimBColor: 0xa855f7,
+      rimBInt: 58,
     });
 
     this.board3D.applyThemePalette({
-      lightTile: 0xcbd5e1,
-      darkTile: 0x161c36,
-      frame: 0x0a0e1f,
-      trim: 0x2dd4bf,
-      trimEmissive: 0x0f766e,
-      tray: 0x0c1124,
+      lightTile: 0xe2e8f0,
+      darkTile: 0x2b3668,
+      frame: 0x1b2347,
+      trim: 0x5eead4,
+      trimEmissive: 0x14b8a6,
+      tray: 0x1e264d,
     });
 
-    // 1,200 3D twinkling star particles
-    const starCount = 1200;
+    // Luminous starfield
+    const starCount = 1300;
     const positions = new Float32Array(starCount * 3);
     const colors = new Float32Array(starCount * 3);
-    const palette = [new THREE.Color(0xffffff), new THREE.Color(0x93c5fd), new THREE.Color(0xf0abfc), new THREE.Color(0x5eead4)];
+    const palette = [new THREE.Color(0xffffff), new THREE.Color(0xbae6fd), new THREE.Color(0xf5d0fe), new THREE.Color(0x99f6e4)];
     for (let i = 0; i < starCount; i++) {
-      const r = 22 + Math.random() * 48;
+      const r = 24 + Math.random() * 52;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -528,143 +571,154 @@ export class EnvironmentManager {
     starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const stars = new THREE.Points(
       starGeo,
-      new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, opacity: 0.9 })
+      new THREE.PointsMaterial({ size: 0.34, vertexColors: true, transparent: true, opacity: 0.95, fog: false })
     );
     this.envGroup.add(stars);
     this.animatedObjects.push({ obj: stars, type: 'spinY', speed: 0.025 });
 
-    // Ringed cosmic planet floating in background
+    // Glowing cosmic energy ring beneath the floating board
+    const energyFloor = new THREE.Mesh(
+      new THREE.RingGeometry(10.2, 16.5, 64),
+      new THREE.MeshBasicMaterial({ color: 0x5eead4, side: THREE.DoubleSide, transparent: true, opacity: 0.24 })
+    );
+    energyFloor.rotation.x = -Math.PI / 2;
+    energyFloor.position.y = -0.9;
+    this.envGroup.add(energyFloor);
+
     const planetGroup = new THREE.Group();
     const planet = new THREE.Mesh(
-      new THREE.SphereGeometry(4.2, 32, 32),
+      new THREE.SphereGeometry(5.0, 32, 32),
       new THREE.MeshStandardMaterial({
-        color: 0x4f46e5,
-        emissive: 0x1e1b4b,
-        roughness: 0.45,
-        metalness: 0.35,
+        color: 0x818cf8,
+        emissive: 0x4338ca,
+        emissiveIntensity: 0.45,
+        roughness: 0.35,
+        metalness: 0.3,
       })
     );
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(5.6, 8.6, 64),
+      new THREE.RingGeometry(6.6, 10.2, 64),
       new THREE.MeshBasicMaterial({
         color: 0x5eead4,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.65,
+        fog: false,
       })
     );
     ring.rotation.x = Math.PI / 2.4;
     ring.rotation.y = 0.3;
     planetGroup.add(planet, ring);
-    planetGroup.position.set(-16, 9, -24);
+    planetGroup.position.set(-18, 10, -26);
     this.envGroup.add(planetGroup);
     this.animatedObjects.push({ obj: planetGroup, type: 'spinY', speed: 0.08 });
 
-    // Orbiting prismatic crystal asteroids
-    const crystalGeo = new THREE.OctahedronGeometry(0.65, 0);
+    const crystalGeo = new THREE.OctahedronGeometry(0.85, 0);
     const crystalMat = new THREE.MeshPhysicalMaterial({
       color: 0x67e8f9,
-      metalness: 0.85,
-      roughness: 0.15,
+      emissive: 0x0e7490,
+      emissiveIntensity: 0.35,
+      metalness: 0.75,
+      roughness: 0.14,
       iridescence: 1.0,
     });
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
       const dist = 14.5 + (i % 3) * 2.6;
       const c = new THREE.Mesh(crystalGeo, crystalMat);
-      c.position.set(Math.cos(a) * dist, -0.4 + (i % 4) * 1.4, Math.sin(a) * dist);
-      c.scale.setScalar(0.6 + (i % 3) * 0.45);
+      c.position.set(Math.cos(a) * dist, -0.2 + (i % 4) * 1.4, Math.sin(a) * dist);
+      c.scale.setScalar(0.75 + (i % 3) * 0.45);
       this.envGroup.add(c);
       this.animatedObjects.push({ obj: c, type: 'floatSpin', speed: 0.7 + i * 0.08, baseY: c.position.y });
     }
   }
 
   _buildZenGarden() {
-    this.scene.fog = new THREE.FogExp2(0x061a23, 0.02);
-    this.envGroup.add(createGradientSkyDome('#030f17', '#0e3645', '#061a23'));
+    this.scene.fog = new THREE.FogExp2(0x1e6073, 0.007);
+    this.envGroup.add(createGradientSkyDome('#7dd3fc', '#0e7490', '#f59e0b'));
 
     this._buildStudioEnvMap({
-      bg: 0x0b2936,
-      panelTop: 0xe0f2fe,
-      panelA: 0xfde68a,
-      panelB: 0x34d399,
-      panelC: 0x38bdf8,
-      panelD: 0xfbbf24,
+      bg: 0x155e75,
+      panelTop: 0xf0f9ff,
+      panelA: 0xfef08a,
+      panelB: 0x6ee7b7,
+      panelC: 0x7dd3fc,
+      panelD: 0xfde68a,
     });
 
     this._addBaseLights({
-      ambientColor: 0xa7f3d0,
-      ambientInt: 1.0,
-      keyColor: 0xecfeff,
-      keyInt: 2.1,
-      keyPos: [7, 13, 9],
-      rimAColor: 0xf59e0b,
-      rimAInt: 45,
-      rimBColor: 0x10b981,
-      rimBInt: 38,
+      ambientColor: 0xecfeff,
+      groundColor: 0x155e75,
+      ambientInt: 1.55,
+      keyColor: 0xfffbeb,
+      keyInt: 2.3,
+      keyPos: [8, 15, 10],
+      rimAColor: 0xfbbf24,
+      rimAInt: 52,
+      rimBColor: 0x34d399,
+      rimBInt: 48,
     });
 
     this.board3D.applyThemePalette({
-      lightTile: 0xd1fae5,
-      darkTile: 0x133337,
-      frame: 0x0b1f22,
+      lightTile: 0xecfdf5,
+      darkTile: 0x1f555c,
+      frame: 0x133c42,
       trim: 0xfbbf24,
-      trimEmissive: 0xb45309,
-      tray: 0x0e2629,
+      trimEmissive: 0xd97706,
+      tray: 0x16444a,
     });
 
-    // Calm moonlit reflective pond surface
+    // Bright shimmering turquoise dawn pond
     const pond = new THREE.Mesh(
-      new THREE.CircleGeometry(36, 64),
+      new THREE.CircleGeometry(42, 64),
       new THREE.MeshPhysicalMaterial({
-        color: 0x082732,
-        metalness: 0.75,
-        roughness: 0.08,
+        color: 0x0e7490,
+        metalness: 0.52,
+        roughness: 0.12,
         clearcoat: 1.0,
       })
     );
     pond.rotation.x = -Math.PI / 2;
-    pond.position.y = -0.78;
+    pond.position.y = -0.82;
     pond.receiveShadow = true;
     this.envGroup.add(pond);
 
-    // Floating warm paper lanterns around the pond
-    const lanternBodyGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.75, 16);
-    const lanternCapGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 16);
-    const lanternMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-    const capMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.6 });
+    // Floating warm paper lanterns
+    const lanternBodyGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.9, 16);
+    const lanternCapGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.12, 16);
+    const lanternMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.5 });
 
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + 0.3;
       const dist = 13.4 + (i % 2) * 3.6;
       const g = new THREE.Group();
       const body = new THREE.Mesh(lanternBodyGeo, lanternMat);
-      body.position.y = 0.4;
+      body.position.y = 0.48;
       const cap = new THREE.Mesh(lanternCapGeo, capMat);
-      cap.position.y = 0.8;
+      cap.position.y = 0.96;
       const base = new THREE.Mesh(lanternCapGeo, capMat);
-      base.position.y = 0.02;
+      base.position.y = 0.04;
       g.add(body, cap, base);
-      g.position.set(Math.cos(a) * dist, -0.75, Math.sin(a) * dist);
+      g.position.set(Math.cos(a) * dist, -0.78, Math.sin(a) * dist);
       this.envGroup.add(g);
-      this.animatedObjects.push({ obj: g, type: 'wobble', speed: 0.9 + i * 0.12, baseY: -0.75 });
+      this.animatedObjects.push({ obj: g, type: 'wobble', speed: 0.9 + i * 0.12, baseY: -0.78 });
     }
 
-    // Drifting golden fireflies
-    const ffCount = 90;
+    const ffCount = 110;
     const ffPos = new Float32Array(ffCount * 3);
     for (let i = 0; i < ffCount; i++) {
       const a = Math.random() * Math.PI * 2;
-      const r = 6 + Math.random() * 14;
+      const r = 7 + Math.random() * 15;
       ffPos[i * 3] = Math.cos(a) * r;
-      ffPos[i * 3 + 1] = 0.4 + Math.random() * 5.5;
+      ffPos[i * 3 + 1] = 0.5 + Math.random() * 5.8;
       ffPos[i * 3 + 2] = Math.sin(a) * r;
     }
     const ffGeo = new THREE.BufferGeometry();
     ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
     const fireflies = new THREE.Points(
       ffGeo,
-      new THREE.PointsMaterial({ color: 0xfde047, size: 0.22, transparent: true, opacity: 0.85 })
+      new THREE.PointsMaterial({ color: 0xfef08a, size: 0.28, transparent: true, opacity: 0.92 })
     );
     this.envGroup.add(fireflies);
     this.animatedObjects.push({ obj: fireflies, type: 'spinY', speed: 0.06 });
@@ -686,4 +740,3 @@ export class EnvironmentManager {
     }
   }
 }
-
